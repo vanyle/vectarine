@@ -68,6 +68,42 @@ function AudioResourceImpl.play(self: AudioResource, loop: boolean?, fadeIn: num
 	error("Implemented in native code")
 end
 
+--- Plays the sound once as its own voice, with its own volume, pitch and pan.
+---
+--- Unlike `AudioResource:play`, every call starts a new voice, so the same sound can overlap with itself, which is what
+--- you want for short effects such as hits, clicks and notes. A voice cannot be paused or stopped, it plays to its end.
+--- Up to 48 voices play at the same time; past that, the oldest one is cut. Nothing happens if the sound is not
+--- loaded yet.
+---
+--- `AudioResource:setVolume` does not change a voice (give the volume here), and a voice does not use the loop or fade
+--- of `AudioResource:play`.
+---
+--- @param volume The volume of this voice, between `0` and `1`. Defaults to `1`.
+--- @param pitch The playback speed in multiples of the original: `1` plays the sound as recorded, `2` plays it an
+--- octave higher (and twice as fast), `0.5` an octave lower. It is kept between `0.25` and `4`. Defaults to `1`. A
+--- semitone up multiplies the pitch by `2 ^ (1 / 12)`.
+--- @param pan Where the voice is heard, from `-1` (left) to `1` (right). Defaults to `0` (centre).
+---
+--- # Example
+---
+--- ```luau
+--- const loader = require("@vectarine/loader")
+---
+--- const note = loader.loadAudio("audio/note.wav")
+---
+--- function PlayNote(semitones: number, x: number)
+--- 	-- x is a position from -1 (left of the screen) to 1 (right)
+--- 	note:playOneShot(0.6, 2 ^ (semitones / 12), x)
+--- end
+--- ```
+---
+--- # See also
+---
+--- - `AudioResource:play`: plays the sound once at a time, with loop and fade.
+function AudioResourceImpl.playOneShot(self: AudioResource, volume: number?, pitch: number?, pan: number?): ()
+	error("Implemented in native code")
+end
+
 --- Returns `true` if the sound is currently playing.
 ---
 --- It is `false` before the sound is played and when it is paused. A sound that is

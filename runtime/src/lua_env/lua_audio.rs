@@ -39,6 +39,23 @@ pub fn setup_audio_api(
                 Ok(())
             }
         });
+        registry.add_method("playOneShot", {
+            let resources = Rc::clone(resources);
+            move |_lua,
+                  audio_resource_id,
+                  (volume, pitch, pan): (Option<f32>, Option<f32>, Option<f32>)| {
+                let audio_res = resources.get_by_id::<AudioResource>(audio_resource_id.0);
+                let Ok(audio_res) = audio_res else {
+                    return Ok(());
+                };
+                audio_res.play_one_shot(
+                    volume.unwrap_or(1.0),
+                    pitch.unwrap_or(1.0),
+                    pan.unwrap_or(0.0),
+                );
+                Ok(())
+            }
+        });
         registry.add_method("pause", {
             let resources = Rc::clone(resources);
             move |_lua, audio_resource_id, (fade_out,): (Option<f32>,)| {

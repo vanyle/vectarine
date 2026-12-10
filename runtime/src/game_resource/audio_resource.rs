@@ -20,7 +20,7 @@ pub struct AudioResource {
     // An idea: Store a compressed lossless format instead (flac?)
     // and decompress the chunks of the flac blob on the fly as needed to
     // reduce memory use without degrading sound quality.
-    pub chunk: RefCell<Option<Box<[f32]>>>,
+    pub chunk: RefCell<Option<Rc<[f32]>>>,
     pub duration: RefCell<f32>,
     pub currently_used_channel: RefCell<Option<ChannelId>>,
 }
@@ -130,7 +130,8 @@ impl Resource for AudioResource {
             }
         };
         let sample_count = result.len();
-        self.chunk.replace(Some(result.into_boxed_slice()));
+        self.chunk
+            .replace(Some(Rc::from(result.into_boxed_slice())));
 
         let duration_secs =
             sample_count as f32 / (AUDIO_SAMPLE_FREQUENCY as f32 * AUDIO_CHANNELS as f32);
@@ -248,6 +249,16 @@ impl AudioResource {
             END_FADE_MS,
             looped,
         );
+    }
+
+    /// Play the sound once as a separate voice, with its own volume, pitch (playback speed) and pan, without touching
+    /// the channel of the resource: any number of plays can overlap. Does nothing if the sound is not loaded.
+    pub fn play_one_shot(&self, volume: f32, pitch: f32, pan: f32) {
+        let chunk = self.chunk.borrow();
+        let Some(chunk) = chunk.as_ref() else {
+            return;
+        };
+        sound::play_one_shot(Rc::clone(chunk), volume, pitch, pan);
     }
 
     pub fn pause(&self, fade_out_ms: Option<f32>) {
