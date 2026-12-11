@@ -62,6 +62,8 @@ mod testfileparsing {
         ActionMousePress(i32, i32),
         #[serde(rename = "release_mouse_at")]
         ActionMouseRelease(i32, i32),
+        #[serde(rename = "drag_mouse_to")]
+        ActionMouseDrag(i32, i32),
         #[serde(rename = "run_lua_code")]
         RunLuaCode(String),
         #[serde(rename = "record_gif")]
@@ -384,6 +386,17 @@ pub fn run_test_file(test_file: &Path, overwrite: bool, acceptable_pixel_diff: u
                 recordings.push(Recording::new(output, frames as usize)?);
             }
             TestStep::ActionMousePress(x, y) => {
+                // The engine reads the cursor position from motion events, not from button events.
+                event_buffer.push(Event::MouseMotion {
+                    timestamp: 0,
+                    window_id: game_runner.window_id(),
+                    which: 0,
+                    mousestate: sdl2::mouse::MouseState::from_sdl_state(0),
+                    x,
+                    y,
+                    xrel: 0,
+                    yrel: 0,
+                });
                 event_buffer.push(Event::MouseButtonDown {
                     timestamp: 0,
                     window_id: game_runner.window_id(),
@@ -392,6 +405,19 @@ pub fn run_test_file(test_file: &Path, overwrite: bool, acceptable_pixel_diff: u
                     clicks: 1,
                     x,
                     y,
+                });
+            }
+            TestStep::ActionMouseDrag(x, y) => {
+                // Moves the cursor with the left button held, like dragging.
+                event_buffer.push(Event::MouseMotion {
+                    timestamp: 0,
+                    window_id: game_runner.window_id(),
+                    which: 0,
+                    mousestate: sdl2::mouse::MouseState::from_sdl_state(1),
+                    x,
+                    y,
+                    xrel: 0,
+                    yrel: 0,
                 });
             }
             TestStep::ActionMouseRelease(x, y) => {
