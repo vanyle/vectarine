@@ -251,8 +251,8 @@ impl AudioResource {
         );
     }
 
-    /// Play the sound once as a separate voice, with its own volume, pitch (playback speed) and pan, without touching
-    /// the channel of the resource: any number of plays can overlap. Does nothing if the sound is not loaded.
+    /// Play the sound once without using the channel of the resource, so plays can overlap.
+    /// Does nothing if the sound is not loaded.
     pub fn play_one_shot(&self, volume: f32, pitch: f32, pan: f32) {
         let chunk = self.chunk.borrow();
         let Some(chunk) = chunk.as_ref() else {

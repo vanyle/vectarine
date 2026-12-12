@@ -68,21 +68,20 @@ function AudioResourceImpl.play(self: AudioResource, loop: boolean?, fadeIn: num
 	error("Implemented in native code")
 end
 
---- Plays the sound once as its own voice, with its own volume, pitch and pan.
+--- Plays the sound once, with its own volume, pitch and pan.
 ---
---- Unlike `AudioResource:play`, every call starts a new voice, so the same sound can overlap with itself, which is what
---- you want for short effects such as hits, clicks and notes. A voice cannot be paused or stopped, it plays to its end.
---- Up to 48 voices play at the same time; past that, the oldest one is cut. Nothing happens if the sound is not
+--- Unlike `AudioResource:play`, every call starts a new sound, so the same sound can overlap with itself. This is what
+--- you want for short effects such as hits, clicks and notes. It cannot be paused or stopped, it plays to its end.
+--- Up to 48 sounds play at the same time; past that, the oldest one is cut. Nothing happens if the sound is not
 --- loaded yet.
 ---
---- `AudioResource:setVolume` does not change a voice (give the volume here), and a voice does not use the loop or fade
---- of `AudioResource:play`.
+--- `AudioResource:setVolume`, loop and fade do not apply to it.
 ---
---- @param volume The volume of this voice, between `0` and `1`. Defaults to `1`.
+--- @param volume The volume, between `0` and `1`. Defaults to `1`.
 --- @param pitch The playback speed in multiples of the original: `1` plays the sound as recorded, `2` plays it an
 --- octave higher (and twice as fast), `0.5` an octave lower. It is kept between `0.25` and `4`. Defaults to `1`. A
 --- semitone up multiplies the pitch by `2 ^ (1 / 12)`.
---- @param pan Where the voice is heard, from `-1` (left) to `1` (right). Defaults to `0` (centre).
+--- @param pan Where the sound is heard, from `-1` (left) to `1` (right). Defaults to `0` (centre).
 ---
 --- # Example
 ---
