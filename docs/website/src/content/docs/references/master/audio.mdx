@@ -91,6 +91,44 @@ end
 - [`AudioResource:pause`](/references/master/audio/#audioresourcepause): stops the sound.
 - [`AudioResource:setVolume`](/references/master/audio/#audioresourcesetvolume): changes the volume.
 
+### AudioResource:playOneShot
+
+```luau showLineNumbers=false
+AudioResource:playOneShot(volume: number?, pitch: number?, pan: number?): ()
+```
+
+Plays the sound once, with its own volume, pitch and pan.
+
+Unlike [`AudioResource:play`](/references/master/audio/#audioresourceplay), every call starts a new sound, so the same sound can overlap with itself. This is what
+you want for short effects such as hits, clicks and notes. It cannot be paused or stopped, it plays to its end.
+Up to 48 sounds play at the same time; past that, the oldest one is cut. Nothing happens if the sound is not
+loaded yet.
+
+[`AudioResource:setVolume`](/references/master/audio/#audioresourcesetvolume), loop and fade do not apply to it.
+
+**Parameters**
+
+- `volume` (`number?`): The volume, between `0` and `1`. Defaults to `1`.
+- `pitch` (`number?`): The playback speed in multiples of the original: `1` plays the sound as recorded, `2` plays it an octave higher (and twice as fast), `0.5` an octave lower. It is kept between `0.25` and `4`. Defaults to `1`. A semitone up multiplies the pitch by `2 ^ (1 / 12)`.
+- `pan` (`number?`): Where the sound is heard, from `-1` (left) to `1` (right). Defaults to `0` (centre).
+
+#### Example
+
+```luau
+const loader = require("@vectarine/loader")
+
+const note = loader.loadAudio("audio/note.wav")
+
+function PlayNote(semitones: number, x: number)
+	-- x is a position from -1 (left of the screen) to 1 (right)
+	note:playOneShot(0.6, 2 ^ (semitones / 12), x)
+end
+```
+
+#### See also
+
+- [`AudioResource:play`](/references/master/audio/#audioresourceplay): plays the sound once at a time, with loop and fade.
+
 ### AudioResource:isPlaying
 
 ```luau showLineNumbers=false
